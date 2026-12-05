@@ -43,14 +43,12 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.pgustavo.mybank.bank.domain.Moviment
 import com.pgustavo.mybank.bank.presentation.components.Balance
 import com.pgustavo.mybank.bank.presentation.components.BottomScreen
 import com.pgustavo.mybank.bank.presentation.components.ButtonsBlock
 import com.pgustavo.mybank.bank.presentation.components.CreditCard
 import com.pgustavo.mybank.bank.presentation.components.StatementCard
 import com.pgustavo.mybank.bank.presentation.components.TopHeader
-import com.pgustavo.mybank.core.domain.Result
 import com.pgustavo.mybank.core.presentation.AppBase
 import com.pgustavo.mybank.core.presentation.AppSurface
 import com.pgustavo.mybank.core.presentation.AppWhite
@@ -59,6 +57,7 @@ import mybank.composeapp.generated.resources.Res
 import mybank.composeapp.generated.resources.dollar
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.viewmodel.koinViewModel
+import kotlin.time.Duration.Companion.milliseconds
 
 
 @Composable
@@ -66,26 +65,13 @@ fun BankHomeScreen(balance: String?, name: String, id: Long) {
     var displayStatement by remember { mutableStateOf(false) }
     var actualDisplayStatement by remember { mutableStateOf(false) }
     val viewModel = koinViewModel<BankHomeViewModel>()
-    val bankStatementState by viewModel.bankStatement.collectAsState()
-    var movements by remember { mutableStateOf<List<Moviment>>(emptyList()) }
-    var error by remember { mutableStateOf("") }
+    val bankStatementState by viewModel.state.collectAsState()
+    val movements = bankStatementState.statement
 
-    LaunchedEffect(Unit) {
-        viewModel.initWith(id.toInt())
+    LaunchedEffect(id) {
+        viewModel.onAction(BankHomeAction.Load(id.toInt()))
     }
 
-    LaunchedEffect(bankStatementState) {
-        when (val result = bankStatementState) {
-            is Result.Success -> {
-                movements = result.data
-            }
-
-            is Result.Error -> {
-                println("error")
-                error = result.error.name
-            }
-        }
-    }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -174,7 +160,6 @@ fun BankHomeScreen(balance: String?, name: String, id: Long) {
                             )
                         }
                     }
-
                 }
             }
         }
@@ -183,7 +168,7 @@ fun BankHomeScreen(balance: String?, name: String, id: Long) {
             if (displayStatement) {
                 actualDisplayStatement = true
             } else {
-                delay(1000)
+                delay(1000.milliseconds)
                 actualDisplayStatement = false
             }
         }

@@ -2,6 +2,11 @@
 .kotlin
 .gradle
 **/build/
+**/build.nosync/
+build
+composeApp/build
+iosApp/Build
+iosApp/Build.nosync/
 xcuserdata
 !src/**/build/
 local.properties
